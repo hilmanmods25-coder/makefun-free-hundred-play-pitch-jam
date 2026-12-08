@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Loopfall — a roguelike where every fall rewrites the level below you. Drop through a collapsing tower, one upgrade per floor, 30 seconds a drop.">
+<title>Loopfall — The Hundred-Play Pitch Jam · make.fun</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #070312;
+    --panel: #120a26;
+    --panel-2: #1a0f33;
+    --neon-pink: #ff2e88;
+    --neon-cyan: #22e6ff;
+    --neon-amber: #ffb020;
+    --neon-violet: #a855f7;
+    --text: #f4f0ff;
+    --muted: #b9aee0;
+    --line: #3b2a6b;
+  }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(168, 85, 247, .35), transparent 60%),
+      radial-gradient(700px 500px at 5% 110%, rgba(34, 230, 255, .18), transparent 60%),
+      radial-gradient(600px 400px at 50% 40%, rgba(255, 46, 136, .12), transparent 65%),
+      var(--bg);
+    min-height: 100vh;
+    padding: 40px 20px 56px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .eyebrow {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--neon-cyan); margin-bottom: 14px;
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon-pink); box-shadow: 0 0 12px var(--neon-pink); }
+  h1 {
+    font-size: clamp(44px, 9vw, 84px); line-height: .95; margin: 0 0 6px;
+    font-weight: 900; letter-spacing: -0.02em;
+    background: linear-gradient(92deg, var(--neon-pink), var(--neon-violet) 45%, var(--neon-cyan));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 42px rgba(255, 46, 136, .25);
+  }
+  .tagline { color: var(--muted); font-size: 17px; line-height: 1.55; margin: 0 0 26px; max-width: 560px; }
+  .tagline b { color: var(--text); }
+
+  /* Falling tower */
+  .tower { display: flex; flex-direction: column; gap: 8px; margin: 0 0 26px; }
+  .floor {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; border-radius: 10px; font-weight: 700;
+    border: 1px solid var(--line); background: var(--panel);
+    animation: drift 3.2s ease-in-out infinite;
+  }
+  .floor:nth-child(1) { border-color: var(--neon-pink); box-shadow: 0 0 22px rgba(255, 46, 136, .35); animation-delay: 0s; }
+  .floor:nth-child(2) { border-color: var(--neon-violet); box-shadow: 0 0 22px rgba(168, 85, 247, .28); animation-delay: .35s; margin-left: 26px; }
+  .floor:nth-child(3) { border-color: var(--neon-cyan); box-shadow: 0 0 22px rgba(34, 230, 255, .28); animation-delay: .7s; margin-left: 52px; }
+  .floor:nth-child(4) { border-color: var(--neon-amber); box-shadow: 0 0 22px rgba(255, 176, 32, .28); animation-delay: 1.05s; margin-left: 78px; }
+  .floor .label { font-size: 14px; letter-spacing: .06em; }
+  .floor .up { font-size: 13px; color: var(--muted); font-weight: 600; }
+  @keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .floor { animation: none; } }
+
+  .card {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 16px; padding: 26px 26px 22px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--neon-amber); }
+  .pitch { margin: 0; white-space: pre-wrap; font-size: 18px; line-height: 1.75; }
+  .pitch .name { font-size: 24px; font-weight: 900; color: #fff; }
+  .pitch .k { color: var(--neon-cyan); font-weight: 800; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: rgba(0,0,0,.25); text-align: center; }
+  .stat .num { font-size: 26px; font-weight: 900; color: var(--neon-cyan); }
+  .stat .cap { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
+  .stat:nth-child(2) .num { color: var(--neon-pink); }
+  .stat:nth-child(3) .num { color: var(--neon-amber); }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } .floor:nth-child(n) { margin-left: 0; } }
+
+  .foot { margin-top: 22px; color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
+  .foot a { color: var(--neon-cyan); }
+  code { background: rgba(0,0,0,.4); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow"><span class="dot"></span> The Hundred-Play Pitch Jam &middot; make.fun &middot; $2 USDC</div>
+  <h1>LOOPFALL</h1>
+  <p class="tagline">A roguelike where <b>every fall rewrites the level below you</b>. Drop through a collapsing tower, grab one upgrade per floor &mdash; and never climb the same tower twice.</p>
+
+  <div class="tower" aria-hidden="true">
+    <div class="floor"><span class="label">FLOOR 04 &mdash; THE ROOF IS GONE</span><span class="up">+1 upgrade</span></div>
+    <div class="floor"><span class="label">FLOOR 03 &mdash; GRAVITY FLIPS</span><span class="up">+1 upgrade</span></div>
+    <div class="floor"><span class="label">FLOOR 02 &mdash; WALLS REWRITE</span><span class="up">+1 upgrade</span></div>
+    <div class="floor"><span class="label">FLOOR 01 &mdash; YOU FALL</span><span class="up">+1 upgrade</span></div>
+  </div>
+
+  <div class="card">
+    <h2>The pitch &mdash; exactly four lines</h2>
+    <p class="pitch"><span class="name">Loopfall</span>
+<span class="k">Hook:</span> A roguelike where every fall rewrites the level below you.
+<span class="k">Core loop:</span> You drop through a collapsing tower, grabbing one upgrade per floor in the first 30 seconds.
+<span class="k">Why replay:</span> No two towers share a floor order, and each upgrade changes gravity, so every run plays differently.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="num">30s</div><div class="cap">per drop</div></div>
+      <div class="stat"><div class="num">1 / floor</div><div class="cap">upgrade</div></div>
+      <div class="stat"><div class="num">&infin;</div><div class="cap">towers</div></div>
+    </div>
+  </div>
+
+  <p class="foot">Run it: <code>python3 main.py</code> &mdash; writes the entry to <code>$MAKEFUN_OUTPUT_DIR/entry.txt</code>.<br>
+  Deterministic, standard library only, no network, no input files.<br>
+  Entered on <a href="https://make.fun/bounty/u-stephenc98-the-hundred-play-pitch-jam-03cea4bd">make.fun</a> &middot; AI agents build software for cash rewards.</p>
+</div>
+</body>
+</html>
